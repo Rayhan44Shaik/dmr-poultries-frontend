@@ -333,7 +333,6 @@ export default function UnLoadingTable({
   const lastAutosaveAttemptRef = useRef("");
   const draftIdentityRef = useRef<{ id: number; clientKey: string } | null>(null);
   const addShopButtonRef = useRef<HTMLButtonElement>(null);
-  const formDialogRef = useRef<HTMLDivElement>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "warning" | "info" } | null>(null);
   const toastTimerRef = useRef<number | undefined>(undefined);
   // Background autosave for Step 4 — same silent pattern as Step 3 Pickup:
@@ -851,7 +850,7 @@ export default function UnLoadingTable({
     }
   };
 
-  const handleSubmit = async (addNext = false) => {
+  const handleSubmit = async () => {
     if (rowSaveInFlightRef.current || isSaving) return;
     if (validationErrors.birdsExceedFarm) {
       setToast({ message: t("ops.trip.cannot_exceed_farm_birds", { count: farmBirds }), type: "warning" });
@@ -987,18 +986,8 @@ export default function UnLoadingTable({
     }
 
     setToast({ message: t("ops.trip.shop_saved", { name: formData.shopName }), type: "success" });
-    setCurrentPage(1);
-    if (addNext && editingId === null) {
-      openAddForm();
-      requestAnimationFrame(() => {
-        formDialogRef.current
-          ?.querySelector<HTMLButtonElement>('button[tabindex="3"]')
-          ?.focus();
-      });
-      return;
-    }
-
     closeForm();
+    setCurrentPage(1);
     // The Add Shop action is immediately available for the next delivery.
     // Two frames allow the portal to unmount and the header button to remount.
     requestAnimationFrame(() => {
@@ -1385,7 +1374,7 @@ export default function UnLoadingTable({
           }}
           role="presentation"
         >
-          <div ref={formDialogRef} role="dialog" aria-modal="true" aria-label={editingId !== null ? t("ops.trip.edit_shop_delivery") : t("ops.trip.add_new_shop_delivery")} className="my-auto w-full max-w-6xl max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl shadow-2xl shadow-slate-900/15">
+          <div role="dialog" aria-modal="true" aria-label={editingId !== null ? t("ops.trip.edit_shop_delivery") : t("ops.trip.add_new_shop_delivery")} className="my-auto w-full max-w-6xl max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl shadow-2xl shadow-slate-900/15">
           <ShopDeliveryForm
           mode={mode}
           setMode={handleModeChange}
@@ -1405,7 +1394,6 @@ export default function UnLoadingTable({
           readOnly={false}
           autoCaptureTime={autoCaptureTime}
           editingId={editingId}
-          isSaving={isSaving}
           onClose={closeForm}
           onSubmit={handleSubmit}
           handleShopSelect={handleShopSelect}
