@@ -736,7 +736,7 @@ export default function ShopDeliveryForm({
               }`}
             >
               <Save size={15} />
-              {t("ops.trip.save_and_add_next_shop")}
+              {t("ops.trip.save_and_enter_next_shop")}
             </button>
           )}
           <button
