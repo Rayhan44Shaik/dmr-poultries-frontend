@@ -58,9 +58,10 @@ export interface Props {
 
   editingId: number | null;
   editingShopId?: number | null;
+  isSaving: boolean;
 
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (addNext?: boolean) => void;
   handleShopSelect: (selected: any) => void;
   handleBirdSelect: (selected: any) => void;
   handleBoxSelection: (ids: number[]) => void;
@@ -157,6 +158,7 @@ export default function ShopDeliveryForm({
   readOnly,
   autoCaptureTime,
   editingId,
+  isSaving,
   onClose,
   onSubmit,
   handleShopSelect,
@@ -706,28 +708,44 @@ export default function ShopDeliveryForm({
       </div>
 
       {/* ─── Footer actions ──────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-4 px-6 py-4 border-t border-slate-100 bg-slate-50/60">
+      <div className="flex flex-col gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-[11px] text-slate-400 hidden sm:block">
           {isFormValid
             ? t("ops.trip.ready_to_save")
             : t("ops.trip.complete_required_fields")}
         </span>
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:items-center">
           <button
             type="button"
             tabIndex={-1}
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 text-xs font-semibold transition-all active:scale-95"
+            className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 text-xs font-semibold transition-all active:scale-95 sm:w-auto"
           >
             {t("common.cancel")}
           </button>
+          {!isEditing && (
+            <button
+              type="button"
+              tabIndex={9}
+              onClick={() => onSubmit(true)}
+              disabled={isSaving || !isFormValid}
+              className={`inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95 sm:w-auto ${
+                isFormValid && !isSaving
+                  ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm"
+                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+              }`}
+            >
+              <Save size={15} />
+              {t("ops.trip.save_and_add_next_shop")}
+            </button>
+          )}
           <button
             type="button"
             tabIndex={9}
-            onClick={onSubmit}
-            disabled={!isFormValid}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-              isFormValid
+            onClick={() => onSubmit()}
+            disabled={isSaving || !isFormValid}
+            className={`inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all active:scale-95 sm:w-auto ${
+              isFormValid && !isSaving
                 ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm"
                 : "bg-slate-200 text-slate-400 cursor-not-allowed"
             }`}

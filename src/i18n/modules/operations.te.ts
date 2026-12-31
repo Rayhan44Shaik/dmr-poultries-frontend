@@ -826,6 +826,7 @@ export default {
   'ops.trip.remaining_balance': 'మిగిలిన బ్యాలెన్స్',
   'ops.trip.remove_last_box': 'చివరి బాక్స్ తీసివేయండి',
   'ops.trip.save_delivery': 'డెలివరీ సేవ్ చేయండి',
+  'ops.trip.save_and_add_next_shop': 'సేవ్ చేసి తదుపరి షాప్ జోడించండి',
   'ops.trip.remove_photo': 'ఫోటో తీసివేయండి',
   'ops.trip.resolve_validation': 'ముందుగా వాలిడేషన్ లోపాలను పరిష్కరించండి.',
   'ops.trip.resuming': 'ట్రిప్ {no} కొనసాగుతోంది — {label}',
