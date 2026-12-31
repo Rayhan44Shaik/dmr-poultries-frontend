@@ -488,9 +488,9 @@ export default function MasterDropdown({
               aria-selected={kind === "select" ? isSelected : undefined}
               disabled={option.disabled}
               onClick={() => pick(option)}
-              className={`flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:shadow-[inset_3px_0_0_#059669] ${
                 isActive
-                  ? "bg-emerald-100 text-emerald-900 ring-1 ring-inset ring-emerald-300"
+                  ? "bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]"
                   : isSelected
                     ? "bg-white text-emerald-800"
                     : "text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"

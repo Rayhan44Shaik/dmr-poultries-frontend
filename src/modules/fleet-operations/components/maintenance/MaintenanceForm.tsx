@@ -116,12 +116,13 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({
     option: (base: Record<string, unknown>, state: { isSelected: boolean; isFocused: boolean }) => ({
       ...base,
       fontSize: '13px',
-      fontWeight: state.isSelected ? 600 : 500,
+      fontWeight: state.isFocused || state.isSelected ? 600 : 500,
       padding: '8px 10px',
       borderRadius: '0.5rem',
       cursor: 'pointer',
-      backgroundColor: state.isSelected ? '#ecfdf5' : state.isFocused ? '#f8fafc' : 'transparent',
-      color: state.isSelected ? '#047857' : '#334155',
+      backgroundColor: state.isFocused ? '#A7F3D0' : state.isSelected ? '#ecfdf5' : 'transparent',
+      color: state.isFocused ? '#064E3B' : state.isSelected ? '#047857' : '#334155',
+      ...(state.isFocused ? { boxShadow: 'inset 3px 0 0 #059669' } : {}),
       '&:active': { backgroundColor: '#ecfdf5' },
     }),
     multiValue: (base: Record<string, unknown>) => ({
