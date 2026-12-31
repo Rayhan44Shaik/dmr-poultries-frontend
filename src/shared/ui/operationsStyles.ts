@@ -169,11 +169,12 @@ export function opsReactSelectStyles(accent = "#059669") {
     }),
     option: (base: CSSObjectWithLabel, { isFocused, isSelected }: OptionState) => ({
       ...base,
-      backgroundColor: isSelected ? accent : isFocused ? "#f1f5f9" : "transparent", // slate-100
-      color: isSelected ? "#ffffff" : "#334155", // slate-700
+      backgroundColor: isFocused ? "#A7F3D0" : isSelected ? accent : "transparent",
+      color: isFocused ? "#064E3B" : isSelected ? "#ffffff" : "#334155", // slate-700
       fontSize: "0.8125rem",
-      fontWeight: isSelected ? 600 : 500,
+      fontWeight: isFocused || isSelected ? 600 : 500,
       padding: "0.5rem 0.75rem",
+      ...(isFocused ? { boxShadow: "inset 3px 0 0 #059669" } : {}),
       cursor: "pointer",
     }),
     menu: (base: CSSObjectWithLabel) => ({

@@ -13,6 +13,8 @@ import {
   Calculator,
   ChevronLeft,
   ChevronRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import AppShellModal from "../../../../ui/AppShellModal";
 import { ViewLanguageToggle } from "../../../../ui/ViewLanguageToggle";
@@ -135,6 +137,7 @@ export default function EnterRateModal({
   const [shopSearch, setShopSearch] = useState("");
   const [localLanguage, setLocalLanguage] = useState(language);
   const [showMarketReference, setShowMarketReference] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const shopScrollRef = useRef<HTMLDivElement>(null);
   const shopTableScrollRef = useRef<HTMLDivElement>(null);
   const rateInputRefs = useRef(new Map<number, HTMLInputElement>());
@@ -556,6 +559,9 @@ export default function EnterRateModal({
   if (!open || !trip) return null;
 
   const pageNumbers = Array.from({ length: shopPageCount }, (_, i) => i + 1);
+  const fullscreenToggleLabel = isFullscreen
+    ? localLanguage === "te" ? "పూర్తి తెర నుండి నిష్క్రమించు" : "Exit full screen"
+    : localLanguage === "te" ? "పూర్తి తెర" : "Make full screen";
 
   return (
     <>
@@ -609,6 +615,7 @@ export default function EnterRateModal({
         .no-drag-table{overflow:hidden;contain:layout paint}
         .no-drag-table table{width:100%;table-layout:fixed}
         @media (min-width:1280px){.modal-responsive{max-width:1250px}} @media (min-width:1536px){.modal-responsive{max-width:1350px}} @media (min-width:1920px){.modal-responsive{max-width:1480px}} @media (min-width:2560px){.modal-responsive{max-width:1650px}} .modal-responsive{height:88vh; max-height:88vh} .no-drag-table{max-height:100%}
+        .rate-entry-fullscreen{position:fixed!important;inset:64px 0 0!important;width:100vw!important;height:auto!important;max-width:none!important;max-height:none!important;border-radius:0!important}
       `}</style>
 
       {showConfirm && createPortal(
@@ -633,10 +640,14 @@ export default function EnterRateModal({
         </div>, document.body
       )}
 
-      <AppShellModal open={open} onClose={onClose} panelClassName="bg-white modal-responsive mx-auto">
-        <div className="bg-white w-full h-full flex flex-col relative overflow-hidden rounded-2xl max-h-full mx-auto">
+      <AppShellModal
+        open={open}
+        onClose={onClose}
+        panelClassName={`bg-white modal-responsive mx-auto ${isFullscreen ? "rate-entry-fullscreen" : ""}`}
+      >
+        <div className={`bg-white w-full h-full flex flex-col relative overflow-hidden ${isFullscreen ? "rounded-none" : "rounded-2xl"} max-h-full mx-auto`}>
           {/* Header - logo with hen dance + search beside title + local Telugu toggle */}
-          <div className="bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between shrink-0 rounded-t-2xl gap-3">
+          <div className={`bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between shrink-0 ${isFullscreen ? "" : "rounded-t-2xl"} gap-3`}>
             <div className="flex items-center gap-3 group flex-1 min-w-0">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm group-hover:animate-[var(--animate-brand-dance)] motion-safe:group-hover:animate-[var(--animate-brand-dance)] shrink-0"><Store size={17} className="group-hover:animate-[var(--animate-action-search)]" /></span>
               <h2 className="text-[15px] font-bold tracking-tight text-slate-900 shrink-0">{rateLocked ? t("ops.rate.modal.title_readonly") : t("ops.rate.modal.title_enter")}</h2>
@@ -669,6 +680,16 @@ export default function EnterRateModal({
                 ariaLabel={t("ops.rate.modal.popup_language_toggle")}
                 tooltip={<ActionTooltip label={t("ops.rate.modal.popup_language_tooltip")} side="bottom" />}
               />
+              <button
+                type="button"
+                onClick={() => setIsFullscreen((current) => !current)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-700"
+                aria-label={fullscreenToggleLabel}
+                aria-pressed={isFullscreen}
+                title={fullscreenToggleLabel}
+              >
+                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </button>
               <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[11px] font-bold text-emerald-800 tabular-nums">{totals.ratedCount}/{deliveries.length} • {totals.progressPct}%</span>
@@ -1013,6 +1034,22 @@ export default function EnterRateModal({
               </div>
             </div>
 
+            {filteredSortedDeliveries.length > 0 && (
+              <div className="mt-3 flex shrink-0 items-center justify-end">
+                <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-1.5 py-1 shadow-sm">
+                  <button type="button" onClick={() => changeShopPage(shopPage - 1)} disabled={shopPage <= 1 || saving} className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 disabled:opacity-40 btn-anim">
+                    <ChevronLeft size={12} /> {t("common.previous")}
+                  </button>
+                  {pageNumbers.map((num) => (
+                    <button key={num} type="button" onClick={() => changeShopPage(num)} disabled={saving} className={`h-7 w-7 rounded-md text-[11px] font-bold tabular-nums btn-anim ${num === shopPage ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{num}</button>
+                  ))}
+                  <button type="button" onClick={() => changeShopPage(shopPage + 1)} disabled={shopPage >= shopPageCount || saving} className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 disabled:opacity-40 btn-anim">
+                    {t("common.next")} <ChevronRight size={12} />
+                  </button>
+                </div>
+              </div>
+            )}
+
             <section className="mt-3 shrink-0 overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-sm" aria-label="Trip load summary">
               <div className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-3 py-2">
                 <h3 className="text-[12px] font-bold uppercase tracking-wider text-indigo-800">Trip Details — Read only</h3>
@@ -1064,24 +1101,9 @@ export default function EnterRateModal({
               </div>
             </section>
 
-            {filteredSortedDeliveries.length > 0 && (
-              <div className="mt-3 flex items-center justify-end">
-                <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-1.5 py-1 shadow-sm">
-                  <button type="button" onClick={() => changeShopPage(shopPage - 1)} disabled={shopPage <= 1 || saving} className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 disabled:opacity-40 btn-anim">
-                    <ChevronLeft size={12} /> {t("common.previous")}
-                  </button>
-                  {pageNumbers.map((num) => (
-                    <button key={num} type="button" onClick={() => changeShopPage(num)} disabled={saving} className={`h-7 w-7 rounded-md text-[11px] font-bold tabular-nums btn-anim ${num === shopPage ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}`}>{num}</button>
-                  ))}
-                  <button type="button" onClick={() => changeShopPage(shopPage + 1)} disabled={shopPage >= shopPageCount || saving} className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold hover:bg-emerald-100 disabled:opacity-40 btn-anim">
-                    {t("common.next")} <ChevronRight size={12} />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
-          <div className="bg-white border-t border-slate-200 px-5 py-3 shrink-0 rounded-b-2xl">
+          <div className={`bg-white border-t border-slate-200 px-5 py-3 shrink-0 ${isFullscreen ? "" : "rounded-b-2xl"}`}>
             {rateLocked ? (
               <div className="flex justify-end"><button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 btn-anim">{t("common.close")}</button></div>
             ) : (

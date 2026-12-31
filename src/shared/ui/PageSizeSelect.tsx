@@ -133,8 +133,8 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
                   aria-selected={selected}
                   onClick={() => commit(opt)}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all border ${
-                    selected ? "bg-emerald-50 border-emerald-200 text-emerald-700 shadow-sm ring-1 ring-emerald-100" : "border-transparent text-slate-700 hover:bg-slate-50"
-                  }`}
+                    selected ? "bg-emerald-50 border-emerald-200 text-emerald-700 shadow-sm ring-1 ring-emerald-100" : "border-transparent text-slate-700"
+                  } hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:ring-0 hover:shadow-[inset_3px_0_0_#059669] focus-visible:bg-[#A7F3D0] focus-visible:text-[#064E3B] focus-visible:font-semibold focus-visible:ring-0 focus-visible:shadow-[inset_3px_0_0_#059669]`}
                 >
                   <span className="tabular-nums">{opt}</span>
                   {selected && <Check size={14} className="text-emerald-600" />}

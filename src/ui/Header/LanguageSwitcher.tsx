@@ -42,7 +42,7 @@ export default function LanguageSwitcher() {
   const shortLabel = active.code === "en" ? "EN" : "తెలుగు";
   const chevronClass = `text-slate-400 transition-transform ${open ? "rotate-180" : ""}`;
   const getLangButtonClass = (langCode: Language) =>
-    `flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[13px] font-medium transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50 ${
+    `flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[13px] font-medium transition-colors hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:shadow-[inset_3px_0_0_#059669] focus-visible:bg-[#A7F3D0] focus-visible:text-[#064E3B] focus-visible:font-semibold focus-visible:shadow-[inset_3px_0_0_#059669] ${
       langCode === language
         ? "text-brand-700 dark:text-brand-300"
         : "text-slate-600 dark:text-slate-300"
@@ -80,7 +80,7 @@ export default function LanguageSwitcher() {
               className={getLangButtonClass(lang.code)}
             >
               <span className="flex-1">{lang.short}</span>
-              {lang.code === language && <Check size={14} />}
+              {lang.code === language && <Check size={14} className="text-brand-700 dark:text-brand-300" />}
             </button>
           ))}
         </div>

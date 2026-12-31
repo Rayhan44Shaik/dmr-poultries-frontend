@@ -219,6 +219,14 @@
     outline-offset: 0;
   }
 
+  select option:hover,
+  select option:focus {
+    background-color: #A7F3D0;
+    color: #064E3B;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #059669;
+  }
+
   /* Suppress the ring only on containers that merely wrap a focusable child
      (e.g. a labelled field wrapper), never on the control itself. */
   [data-ds-focus-suppress]:focus-visible {

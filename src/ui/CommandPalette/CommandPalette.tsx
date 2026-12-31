@@ -164,13 +164,13 @@ export default function CommandPalette({ open, onOpen, onClose }: CommandPalette
                 onClick={() => handleSelect(entry.path)}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                  index === safeIndex ? "bg-brand-50 dark:bg-brand-500/10" : "hover:bg-slate-50 dark:hover:bg-slate-700/40"
+                  index === safeIndex ? "bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]" : "hover:bg-slate-50 dark:hover:bg-slate-700/40"
                 }`}
               >
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                     index === safeIndex
-                      ? "bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300"
+                      ? "bg-[#A7F3D0] text-[#064E3B]"
                       : "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400"
                   }`}
                 >
@@ -178,16 +178,16 @@ export default function CommandPalette({ open, onOpen, onClose }: CommandPalette
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block truncate text-[13.5px] font-medium ${
-                      index === safeIndex ? "text-brand-900 dark:text-brand-200" : "text-slate-700 dark:text-slate-200"
+                    className={`block truncate text-[13.5px] ${
+                      index === safeIndex ? "font-semibold text-[#064E3B]" : "font-medium text-slate-700 dark:text-slate-200"
                     }`}
                   >
                     {entry.label}
                   </span>
-                  <span className="block truncate text-[11px] text-slate-400 dark:text-slate-500">{entry.section}</span>
+                  <span className={`block truncate text-[11px] ${index === safeIndex ? "font-semibold text-[#064E3B]" : "text-slate-400 dark:text-slate-500"}`}>{entry.section}</span>
                 </span>
                 {index === safeIndex && (
-                  <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-brand-600 dark:text-brand-300">
+                  <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#064E3B]">
                     <span className="hidden items-center gap-1 sm:flex">
                       {t("command.open")} <CornerDownLeft size={11} />
                     </span>
