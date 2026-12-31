@@ -971,7 +971,8 @@ export default function DieselExpensesTable({
       updates[`dieselAmount${n}`] = amount;
       updates[`dieselMeter${n}`] = entry.meter ?? "";
       updates[`dieselBunk${n}`] = entry.bunkName ?? "";
-      updates[`dieselBunkSource${n}`] = entry.bunkSource ?? "OTHER";
+      updates[`dieselBunkSource${n}`] =
+        entry.bunkSource ?? (Number(entry.fuelBunkId) > 0 ? "MASTER" : "OTHER");
       updates[`dieselFuelBunkId${n}`] = entry.fuelBunkId ?? "";
       updates[`dieselGpsLat${n}`] = entry.gpsLat ?? "";
       updates[`dieselGpsLon${n}`] = entry.gpsLon ?? "";
@@ -1085,8 +1086,9 @@ export default function DieselExpensesTable({
               const amountVal = getFieldValue(`dieselAmount${num}`, num) ?? "";
               const meterVal = getFieldValue(`dieselMeter${num}`, num) ?? "";
               const bunkVal = getFieldValue(`dieselBunk${num}`, num) ?? "";
+              const bunkSourceVal = getFieldValue(`dieselBunkSource${num}`, num);
               const otherBunkVal = getFieldValue(`dieselOtherBunk${num}`, num) ?? "";
-              const isOtherBunk = bunkVal === OTHER_BUNK_VALUE;
+              const isOtherBunk = bunkVal === OTHER_BUNK_VALUE || bunkSourceVal === "OTHER";
               const imageVal = getFieldValue(`dieselImage${num}`, num) ?? "";
               const imageNameVal = getFieldValue(`dieselImageName${num}`, num) || `BILL-${fallbackDateStr}-${String(num).padStart(3, "0")}.png`;
               const ltrNum = Number(ltrVal);
@@ -1210,7 +1212,7 @@ export default function DieselExpensesTable({
                       <input
                         disabled={locked}
                         placeholder={t("ops.trip.other_bunk_placeholder")}
-                        value={otherBunkVal}
+                        value={otherBunkVal || (bunkVal !== OTHER_BUNK_VALUE ? bunkVal : "")}
                         onChange={(e) => handleBunkOtherChange(num, e.target.value)}
                         className="mt-1 w-full min-w-0 rounded-md border border-slate-200 bg-white px-1.5 py-1.5 text-[12px] outline-none transition-colors focus:border-emerald-400 disabled:bg-slate-100 placeholder:text-slate-400"
                       />

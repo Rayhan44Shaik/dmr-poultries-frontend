@@ -198,7 +198,13 @@ export default function StepEnd({
       if (empty(d[`dieselAmount${n}`])) d[`dieselAmount${n}`] = entry.amount ?? "";
       if (empty(d[`dieselMeter${n}`])) d[`dieselMeter${n}`] = entry.meter ?? "";
       if (empty(d[`dieselBunk${n}`])) d[`dieselBunk${n}`] = entry.bunkName ?? "";
-      if (empty(d[`dieselBunkSource${n}`])) d[`dieselBunkSource${n}`] = entry.bunkSource ?? "OTHER";
+      if (
+        empty(d[`dieselBunkSource${n}`]) ||
+        (entry.bunkSource == null && Number(entry.fuelBunkId) > 0)
+      ) {
+        d[`dieselBunkSource${n}`] =
+          entry.bunkSource ?? (Number(entry.fuelBunkId) > 0 ? "MASTER" : "OTHER");
+      }
       if (empty(d[`dieselFuelBunkId${n}`])) d[`dieselFuelBunkId${n}`] = entry.fuelBunkId ?? "";
       if (empty(d[`dieselGpsLat${n}`])) d[`dieselGpsLat${n}`] = entry.gpsLat ?? "";
       if (empty(d[`dieselGpsLon${n}`])) d[`dieselGpsLon${n}`] = entry.gpsLon ?? "";
@@ -269,8 +275,12 @@ export default function StepEnd({
           next[`dieselBunk${n}`] = entry.bunkName as any;
           changed = true;
         }
-        if (empty(next[`dieselBunkSource${n}`])) {
-          next[`dieselBunkSource${n}`] = (entry.bunkSource ?? "OTHER") as any;
+        if (
+          empty(next[`dieselBunkSource${n}`]) ||
+          (entry.bunkSource == null && Number(entry.fuelBunkId) > 0)
+        ) {
+          next[`dieselBunkSource${n}`] =
+            (entry.bunkSource ?? (Number(entry.fuelBunkId) > 0 ? "MASTER" : "OTHER")) as any;
           changed = true;
         }
         if (empty(next[`dieselFuelBunkId${n}`]) && entry.fuelBunkId != null) {
