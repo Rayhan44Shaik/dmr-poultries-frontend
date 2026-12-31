@@ -834,6 +834,7 @@ export default {
   'ops.trip.resolve_validation': 'Resolve the validation errors first.',
   'ops.trip.review_drafts': 'Review drafts',
   'ops.trip.save_delivery': 'Save Delivery',
+  'ops.trip.save_delivery_add_next_shop': 'Save Delivery and Add Next Shop',
   'ops.trip.resuming': 'Resuming Trip {no} — {label}',
   'ops.trip.row_cancelled': 'Row cancelled.',
   'ops.trip.row_deleted': 'Row deleted.',
