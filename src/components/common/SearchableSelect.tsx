@@ -97,10 +97,15 @@ const SearchableSelect = ({
 
   const selectedLabel = items.find((opt) => opt.value === value)?.label;
 
-  const visibleActiveIndex = Math.min(activeIndex, Math.max(0, filtered.length - 1));
+  const optionIndexOffset = allowClear ? 1 : 0;
+  const activeOptionIndex = activeIndex - optionIndexOffset;
+  const visibleActiveIndex = Math.min(
+    Math.max(activeOptionIndex, 0),
+    Math.max(0, filtered.length - 1),
+  );
 
   const selectedReopenIndex = () => {
-    return dropdownReopenIndex(items, value, multi ? selectedValues : []);
+    return dropdownReopenIndex(items, value, multi ? selectedValues : []) + optionIndexOffset;
   };
 
   const openAtSelection = () => {
@@ -114,22 +119,38 @@ const SearchableSelect = ({
     const frame = window.requestAnimationFrame(() => {
       const list = listRef.current;
       const option = optionRefs.current[visibleActiveIndex];
-      if (!list || !option) return;
+      if (!list || !option || (allowClear && activeIndex === 0)) return;
       list.scrollTop = Math.max(
         0,
         option.offsetTop - (list.clientHeight - option.offsetHeight) / 2,
       );
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [open, visibleActiveIndex]);
+  }, [open, visibleActiveIndex, allowClear, activeIndex]);
 
   const moveActive = (direction: 1 | -1) => {
-    if (filtered.length === 0) return;
+    const optionCount = filtered.length + optionIndexOffset;
+    if (optionCount === 0) return;
     setActiveIndex((current) => {
-      const next = (current + direction + filtered.length) % filtered.length;
-      requestAnimationFrame(() => optionRefs.current[next]?.scrollIntoView({ block: 'nearest' }));
+      const next = current < 0
+        ? direction > 0 ? 0 : optionCount - 1
+        : (current + direction + optionCount) % optionCount;
+      if (next >= optionIndexOffset) {
+        requestAnimationFrame(() =>
+          optionRefs.current[next - optionIndexOffset]?.scrollIntoView({ block: 'nearest' }),
+        );
+      }
       return next;
     });
+  };
+
+  const clearSelection = () => {
+    if (multi && onClearValues) {
+      onClearValues();
+      setQuery('');
+      return;
+    }
+    pick('');
   };
 
   const handleMenuKeyDown = (event: React.KeyboardEvent) => {
@@ -140,6 +161,11 @@ const SearchableSelect = ({
       } else {
         moveActive(event.key === 'ArrowDown' ? 1 : -1);
       }
+      return;
+    }
+    if (event.key === 'Enter' && open && allowClear && activeIndex === 0) {
+      event.preventDefault();
+      clearSelection();
       return;
     }
     if (event.key === 'Enter' && open && filtered[visibleActiveIndex]) {
@@ -213,7 +239,10 @@ const SearchableSelect = ({
                   ref={searchRef}
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActiveIndex(allowClear ? 1 : 0);
+                  }}
                   onKeyDown={handleMenuKeyDown}
                   placeholder={searchPlaceholder}
                   className="w-full bg-transparent text-xs text-slate-700 outline-none placeholder:text-slate-400"
@@ -227,16 +256,11 @@ const SearchableSelect = ({
           {allowClear && (
             <button
               type="button"
-              onClick={() => {
-                if (multi && onClearValues) {
-                  onClearValues();
-                  setQuery('');
-                  return;
-                }
-                pick('');
-              }}
+              onClick={clearSelection}
               className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
-                (multi ? multiCount === 0 : !value) ? `${selectedTextClass} ${selectedBgClass}` : 'text-slate-600'
+                (multi ? multiCount === 0 : !value)
+                  ? `${selectedTextClass} ${selectedBgClass}`
+                  : 'text-slate-600'
               }`}
             >
               <span className="w-3.5 shrink-0">
@@ -262,9 +286,9 @@ const SearchableSelect = ({
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => pickRow(opt.value)}
-                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseEnter={() => setActiveIndex(index + optionIndexOffset)}
                     className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${uiOptionHighlightInteractionClass} ${
-                      index === visibleActiveIndex
+                      index + optionIndexOffset === activeIndex
                         ? uiOptionHighlightClass
                         : isSelected
                           ? `${selectedTextClass} bg-white`

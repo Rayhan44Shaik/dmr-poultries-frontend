@@ -37,7 +37,10 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const customOptionRef = useRef<HTMLButtonElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (open) {
@@ -83,6 +86,46 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
   const queryClamped = isQueryNumeric ? clampToRange(queryNum) : null;
   const showUseThis = isQueryNumeric && !(PAGE_SIZE_OPTIONS as readonly number[]).includes(queryClamped as number);
 
+  const moveActive = (direction: 1 | -1) => {
+    const optionCount = filtered.length + (showUseThis ? 1 : 0);
+    if (!optionCount) return;
+    const next = activeIndex < 0
+      ? direction > 0 ? 0 : optionCount - 1
+      : (activeIndex + direction + optionCount) % optionCount;
+    setActiveIndex(next);
+    requestAnimationFrame(() => {
+      const option = next < filtered.length
+        ? optionRefs.current[next]
+        : customOptionRef.current;
+      option?.scrollIntoView({ block: "nearest" });
+    });
+  };
+
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      moveActive(event.key === "ArrowDown" ? 1 : -1);
+      return;
+    }
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    if (activeIndex >= 0 && activeIndex < filtered.length) commit(filtered[activeIndex]);
+    else if (showUseThis && queryClamped != null) commit(queryClamped);
+  };
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    if (!open) {
+      setQuery("");
+      const selectedIndex = (PAGE_SIZE_OPTIONS as readonly number[]).indexOf(safeValue);
+      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+      setOpen(true);
+    } else {
+      moveActive(event.key === "ArrowDown" ? 1 : -1);
+    }
+  };
+
   const commit = (next: number) => {
     const clamped = clampToRange(next);
     if (clamped !== value) onChange(clamped);
@@ -98,8 +141,10 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
+        onKeyDown={handleTriggerKeyDown}
         onClick={() => {
           if (!open) setQuery("");
+          setActiveIndex(-1);
           setOpen((value) => !value);
         }}
         className="inline-flex h-8 min-w-[64px] items-center justify-between gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-bold text-emerald-700 shadow-sm transition-all hover:border-emerald-300 hover:bg-emerald-100 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -116,18 +161,25 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(0);
+              }}
+              onKeyDown={handleSearchKeyDown}
               placeholder={t("common.search_or_custom")}
               className="h-8 w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 text-[13px] font-medium text-slate-700 placeholder:text-slate-400 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
             />
           </div>
 
           <div ref={listRef} className="max-h-60 overflow-auto p-1.5">
-            {filtered.map((opt) => {
+            {filtered.map((opt, index) => {
               const selected = safeValue === opt;
               return (
                 <button
-                  ref={selected ? selectedRef : undefined}
+                  ref={(element) => {
+                    optionRefs.current[index] = element;
+                    if (selected) selectedRef.current = element;
+                  }}
                   key={opt}
                   type="button"
                   role="option"
@@ -151,6 +203,7 @@ export function PageSizeSelect({ value, onChange, disabled = false, className = 
 
             {showUseThis && queryClamped != null && (
               <button
+                ref={customOptionRef}
                 type="button"
                 onClick={() => commit(queryClamped)}
                 className="mt-1.5 flex w-full items-center justify-between rounded-xl bg-slate-900 px-3 py-2.5 text-[13px] font-bold text-white shadow-sm hover:bg-black"

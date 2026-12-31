@@ -616,6 +616,9 @@ export function OrdersMultiSelect({
   const [pick, setPick] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const pickRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const clearRef = useRef<HTMLButtonElement>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const listboxId = useId();
   const selected = new Set(values);
 
@@ -655,6 +658,51 @@ export function OrdersMultiSelect({
     else onChange([...values, v]);
   };
 
+  const moveActive = (direction: 1 | -1, focusOption = false) => {
+    const optionCount = visible.length + (values.length > 0 ? 1 : 0);
+    if (!optionCount) return;
+    const current = activeIndex < optionCount ? activeIndex : -1;
+    const next = current < 0
+      ? direction > 0 ? 0 : optionCount - 1
+      : (current + direction + optionCount) % optionCount;
+    setActiveIndex(next);
+    requestAnimationFrame(() => {
+      const option = next < visible.length ? optionRefs.current[next] : clearRef.current;
+      if (focusOption) option?.focus();
+      option?.scrollIntoView({ block: "nearest" });
+    });
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        setPick("");
+        const optionsOnOpen = options.length + (values.length > 0 ? 1 : 0);
+        const next = event.key === "ArrowDown" ? 0 : optionsOnOpen - 1;
+        setActiveIndex(next);
+        setOpen(true);
+        requestAnimationFrame(() => {
+          const option = next < options.length ? optionRefs.current[next] : clearRef.current;
+          option?.scrollIntoView({ block: "nearest" });
+        });
+      } else {
+        moveActive(event.key === "ArrowDown" ? 1 : -1);
+      }
+    } else if (event.key === "Enter" && open) {
+      if (
+        event.currentTarget instanceof HTMLButtonElement &&
+        !event.currentTarget.hasAttribute("aria-haspopup")
+      ) return;
+      event.preventDefault();
+      if (activeIndex >= 0 && activeIndex < visible.length) {
+        toggle(visible[activeIndex].value);
+      } else if (values.length > 0 && activeIndex === visible.length) {
+        onChange([]);
+      }
+    }
+  };
+
   const summary =
     values.length === 0
       ? placeholder
@@ -676,8 +724,10 @@ export function OrdersMultiSelect({
         aria-label={ariaLabel}
         onClick={() => {
           setPick("");
+          setActiveIndex(-1);
           setOpen((o) => !o);
         }}
+        onKeyDown={handleKeyDown}
         className={`h-10 ${widthClass} inline-flex items-center justify-between gap-2 rounded-lg border bg-white pl-3 pr-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 ${
           values.length > 0
             ? "border-emerald-300 text-emerald-800 bg-emerald-50/50"
@@ -707,7 +757,16 @@ export function OrdersMultiSelect({
                 ref={pickRef}
                 type="text"
                 value={pick}
-                onChange={(e) => setPick(e.target.value)}
+                onChange={(e) => {
+                  const nextPick = e.target.value;
+                  setPick(nextPick);
+                  const nextNeedle = nextPick.trim().toLowerCase();
+                  const hasMatches = options.some((option) =>
+                    `${option.label} ${option.hint ?? ""}`.toLowerCase().includes(nextNeedle),
+                  );
+                  setActiveIndex(nextNeedle && hasMatches ? 0 : -1);
+                }}
+                onKeyDown={handleKeyDown}
                 placeholder={searchLabel ?? ariaLabel}
                 aria-label={searchLabel ?? ariaLabel}
                 className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 text-[12px] font-medium text-slate-700 placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
@@ -723,17 +782,22 @@ export function OrdersMultiSelect({
               {`— ${pick}`}
             </li>
           ) : (
-            visible.map((o) => {
+            visible.map((o, index) => {
               const on = selected.has(o.value);
               return (
                 <li key={o.value} role="option" aria-selected={on}>
                   <button
+                    ref={(element) => { optionRefs.current[index] = element; }}
                     type="button"
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        moveActive(event.key === "ArrowDown" ? 1 : -1, true);
+                      }
+                    }}
                     onClick={() => toggle(o.value)}
                     className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${uiOptionHighlightInteractionClass} ${
-                      on
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "text-slate-600"
+                      on ? "bg-emerald-50 text-emerald-800" : "text-slate-600"
                     }`}
                   >
                     <span
@@ -759,6 +823,7 @@ export function OrdersMultiSelect({
           {values.length > 0 && (
             <li className="border-t border-slate-100">
               <button
+                ref={clearRef}
                 type="button"
                 onClick={() => onChange([])}
                 className="w-full px-3 py-2 text-left text-[11px] font-bold text-slate-500 hover:bg-slate-50"

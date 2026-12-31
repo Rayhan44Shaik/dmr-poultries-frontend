@@ -42,6 +42,9 @@ function FormDropdown({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -54,6 +57,49 @@ function FormDropdown({
   const filtered = options.filter((o) =>
     o.label.toLowerCase().includes(search.toLowerCase())
   );
+
+  const moveActive = (direction: 1 | -1, focusOption = false) => {
+    if (!filtered.length) return;
+    const next = activeIndex < 0
+      ? direction > 0 ? 0 : filtered.length - 1
+      : (activeIndex + direction + filtered.length) % filtered.length;
+    setActiveIndex(next);
+    requestAnimationFrame(() => {
+      const option = optionRefs.current[next];
+      if (focusOption) option?.focus();
+      option?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
+  const choose = (option: { value: string; label: string }) => {
+    onChange(option.value);
+    setOpen(false);
+    setSearch('');
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!open) {
+        setSearch('');
+        const selectedIndex = options.findIndex((option) => option.value === value);
+        const initialIndex = Math.max(0, selectedIndex);
+        setActiveIndex(initialIndex);
+        setOpen(true);
+        requestAnimationFrame(() =>
+          optionRefs.current[initialIndex]?.scrollIntoView({ block: 'nearest' }),
+        );
+      } else {
+        moveActive(
+          event.key === 'ArrowDown' ? 1 : -1,
+          event.currentTarget.getAttribute('role') === 'option',
+        );
+      }
+    } else if (event.key === 'Enter' && open) {
+      event.preventDefault();
+      if (filtered[activeIndex]) choose(filtered[activeIndex]);
+    }
+  };
 
   const displayLabel = options.find((o) => o.value === value)?.label || label;
 
@@ -68,7 +114,14 @@ function FormDropdown({
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="listbox"
-        onClick={() => { setOpen(!open); setSearch(''); }}
+        onKeyDown={handleKeyDown}
+        onClick={() => {
+          if (!open) {
+            setSearch('');
+            setActiveIndex(-1);
+          }
+          setOpen(!open);
+        }}
         className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm bg-slate-50/50 hover:bg-slate-50 transition text-left flex items-center justify-between text-slate-700 font-medium"
       >
         <span className="truncate">{displayLabel}</span>
@@ -81,9 +134,14 @@ function FormDropdown({
               <div className="relative">
                 <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
+                  ref={searchRef}
                   type="text"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setActiveIndex(0);
+                  }}
+                  onKeyDown={handleKeyDown}
                   placeholder={t('staff.leave.form_search_placeholder')}
                   aria-label={t('staff.leave.form_search_aria', { label })}
                   autoFocus
@@ -96,21 +154,17 @@ function FormDropdown({
             {filtered.length === 0 ? (
               <div className="px-3 py-2 text-xs text-slate-400 text-center">{t('staff.leave.form_no_matches')}</div>
             ) : (
-              filtered.map((o) => (
+              filtered.map((o, index) => (
                 <button
+                  ref={(element) => { optionRefs.current[index] = element; }}
                   key={o.value}
                   type="button"
                   role="option"
                   aria-selected={value === o.value}
-                  onClick={() => {
-                    onChange(o.value);
-                    setOpen(false);
-                    setSearch('');
-                  }}
+                  onKeyDown={handleKeyDown}
+                  onClick={() => choose(o)}
                   className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition ${uiOptionHighlightInteractionClass} ${
-                    value === o.value
-                      ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-700'
+                    value === o.value ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-700'
                   }`}
                 >
                   {o.label}
@@ -172,6 +226,8 @@ function LeaveRequestForm({ employees: propEmployees, onSubmit, onCancel }: Leav
   const [employeeSearch, setEmployeeSearch] = useState(initialEmp ? getEmpName(initialEmp) : '');
   const [isEmployeeDropdownOpen, setIsEmployeeDropdownOpen] = useState(false);
   const employeeDropdownRef = useRef<HTMLDivElement>(null);
+  const employeeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [employeeActiveIndex, setEmployeeActiveIndex] = useState(-1);
 
   const departmentFilteredEmployees = employees.filter(
     (emp) => getEmpDepartment(emp) === selectedDepartment
@@ -180,6 +236,42 @@ function LeaveRequestForm({ employees: propEmployees, onSubmit, onCancel }: Leav
   const filteredEmployees = departmentFilteredEmployees.filter((emp) =>
     getEmpName(emp).toLowerCase().includes(employeeSearch.toLowerCase())
   );
+  const employeeOptions = employeeSearch === '' ? departmentFilteredEmployees : filteredEmployees;
+
+  const chooseEmployee = (emp: Employee) => {
+    const empName = getEmpName(emp);
+    setForm((prev) => ({ ...prev, employeeId: getEmpId(emp), employeeName: empName }));
+    setEmployeeSearch(empName);
+    setIsEmployeeDropdownOpen(false);
+  };
+
+  const handleEmployeeKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!isEmployeeDropdownOpen) {
+        setIsEmployeeDropdownOpen(true);
+        setEmployeeActiveIndex(0);
+        return;
+      }
+      if (!employeeOptions.length) return;
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      const next = employeeActiveIndex < 0
+        ? direction > 0 ? 0 : employeeOptions.length - 1
+        : (employeeActiveIndex + direction + employeeOptions.length) % employeeOptions.length;
+      setEmployeeActiveIndex(next);
+      requestAnimationFrame(() =>
+        employeeOptionRefs.current[next]?.scrollIntoView({ block: 'nearest' }),
+      );
+    } else if (event.key === 'Enter' && isEmployeeDropdownOpen) {
+      event.preventDefault();
+      if (employeeOptions[employeeActiveIndex]) {
+        chooseEmployee(employeeOptions[employeeActiveIndex]);
+      }
+    } else if (event.key === 'Escape' && isEmployeeDropdownOpen) {
+      event.preventDefault();
+      setIsEmployeeDropdownOpen(false);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -309,11 +401,14 @@ function LeaveRequestForm({ employees: propEmployees, onSubmit, onCancel }: Leav
               onChange={(e) => {
                 setEmployeeSearch(e.target.value);
                 setIsEmployeeDropdownOpen(true);
+                setEmployeeActiveIndex(0);
               }}
               onFocus={() => {
                 setEmployeeSearch('');
                 setIsEmployeeDropdownOpen(true);
+                setEmployeeActiveIndex(-1);
               }}
+              onKeyDown={handleEmployeeKeyDown}
               onBlur={() => {
                 if (!employeeSearch) {
                   setEmployeeSearch(form.employeeName);
@@ -340,19 +435,18 @@ function LeaveRequestForm({ employees: propEmployees, onSubmit, onCancel }: Leav
 
           {isEmployeeDropdownOpen && (
             <div className="absolute left-0 right-0 z-50 mt-1 max-h-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl text-slate-700">
-              {(employeeSearch === '' ? departmentFilteredEmployees : filteredEmployees).length > 0 ? (
-                (employeeSearch === '' ? departmentFilteredEmployees : filteredEmployees).map((emp) => {
+              {employeeOptions.length > 0 ? (
+                employeeOptions.map((emp, index) => {
                   const empName = getEmpName(emp);
                   const empId = getEmpId(emp);
                   return (
                     <button
+                      ref={(element) => { employeeOptionRefs.current[index] = element; }}
                       key={empId}
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => {
-                        setForm((prev) => ({ ...prev, employeeId: empId, employeeName: empName }));
-                        setEmployeeSearch(empName);
-                        setIsEmployeeDropdownOpen(false);
+                        chooseEmployee(emp);
                       }}
                       className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg ${uiOptionHighlightInteractionClass} transition flex items-center justify-between ${
                         form.employeeId === empId ? 'bg-blue-50 font-bold text-blue-700' : ''

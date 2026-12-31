@@ -217,9 +217,15 @@ export const SearchDropdown = React.memo(function SearchDropdown({
   const { open, setOpen, query, setQuery, ref, searchRef, triggerRef, restoreTriggerFocus, filtered } = useDropdownPanel(matchMode);
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(-1);
+  const clearOptionRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef(new Map<string, HTMLButtonElement>());
   const visibleOptions = useMemo(
     () => filtered(options).filter((option) => !option.disabled),
     [filtered, options],
+  );
+  const keyboardOptions = useMemo(
+    () => [{ value: "", label: placeholder }, ...visibleOptions],
+    [placeholder, visibleOptions],
   );
 
   const selected = useMemo(
@@ -240,6 +246,19 @@ export const SearchDropdown = React.memo(function SearchDropdown({
     },
     [onChange, setOpen, setQuery, restoreTriggerFocus, triggerRef]
   );
+
+  const moveActive = (direction: 1 | -1) => {
+    if (!keyboardOptions.length) return;
+    const next = activeIndex < 0
+      ? direction > 0 ? 0 : keyboardOptions.length - 1
+      : (activeIndex + direction + keyboardOptions.length) % keyboardOptions.length;
+    setActiveIndex(next);
+    if (next > 0) {
+      requestAnimationFrame(() =>
+        optionRefs.current.get(keyboardOptions[next].value)?.scrollIntoView({ block: "nearest" }),
+      );
+    }
+  };
 
   return (
     <div className="relative" ref={ref}>
@@ -273,7 +292,7 @@ export const SearchDropdown = React.memo(function SearchDropdown({
             query={query}
             setQuery={(nextQuery) => {
               setQuery(nextQuery);
-              setActiveIndex(nextQuery.trim() ? 0 : -1);
+              setActiveIndex(nextQuery.trim() ? 1 : -1);
             }}
             searchPlaceholder={searchPlaceholder}
             onKeyDown={(event) => {
@@ -285,17 +304,12 @@ export const SearchDropdown = React.memo(function SearchDropdown({
               }
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
-                setActiveIndex((current) => {
-                  if (!visibleOptions.length) return 0;
-                  const direction = event.key === "ArrowDown" ? 1 : -1;
-                  if (current < 0) return direction > 0 ? 0 : visibleOptions.length - 1;
-                  return (current + direction + visibleOptions.length) % visibleOptions.length;
-                });
+                moveActive(event.key === "ArrowDown" ? 1 : -1);
                 return;
               }
               if (event.key !== "Enter" && event.key !== "Tab") return;
               const active = activeIndex >= 0
-                ? visibleOptions[activeIndex]
+                ? keyboardOptions[activeIndex]
                 : query.trim()
                   ? visibleOptions[0]
                   : selected;
@@ -317,6 +331,7 @@ export const SearchDropdown = React.memo(function SearchDropdown({
           {/* Pinned "clear" row — same affordance as the Salary Register filter. */}
           <button
             type="button"
+            ref={clearOptionRef}
             onClick={() => pick("")}
             className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
               !value ? "text-emerald-500 bg-emerald-50/70" : "text-slate-600"
@@ -333,11 +348,15 @@ export const SearchDropdown = React.memo(function SearchDropdown({
             {filtered(options).map((option) => {
               const isSelected = value === option.value;
               const keyboardIndex = visibleOptions.findIndex((visible) => visible.value === option.value);
-              const isActive = activeIndex >= 0 && keyboardIndex === activeIndex;
+              const isActive = activeIndex >= 1 && keyboardIndex + 1 === activeIndex;
               return (
                 <li key={option.value}>
                   <button
                     type="button"
+                    ref={(element) => {
+                      if (element) optionRefs.current.set(option.value, element);
+                      else optionRefs.current.delete(option.value);
+                    }}
                     onClick={() => pick(option.value)}
                     className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${uiOptionHighlightInteractionClass} ${
                       isActive
@@ -404,12 +423,24 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
   const { open, setOpen, query, setQuery, ref, searchRef, triggerRef, restoreTriggerFocus, filtered } = useDropdownPanel();
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(-1);
+  const optionRefs = useRef(new Map<string, HTMLButtonElement>());
 
   const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
   const visibleOptions = useMemo(
     () => filtered(options).filter((option) => !option.disabled),
     [filtered, options],
   );
+
+  const moveActive = (direction: 1 | -1) => {
+    if (!visibleOptions.length) return;
+    const next = activeIndex < 0
+      ? direction > 0 ? 0 : visibleOptions.length - 1
+      : (activeIndex + direction + visibleOptions.length) % visibleOptions.length;
+    setActiveIndex(next);
+    requestAnimationFrame(() =>
+      optionRefs.current.get(visibleOptions[next].value)?.scrollIntoView({ block: "nearest" }),
+    );
+  };
 
   const toggle = useCallback(
     (value: string) => {
@@ -513,12 +544,7 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
               }
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
-                setActiveIndex((current) => {
-                  if (!visibleOptions.length) return -1;
-                  const direction = event.key === "ArrowDown" ? 1 : -1;
-                  if (current < 0) return direction > 0 ? 0 : visibleOptions.length - 1;
-                  return (current + direction + visibleOptions.length) % visibleOptions.length;
-                });
+                moveActive(event.key === "ArrowDown" ? 1 : -1);
                 return;
               }
               if (event.key !== "Enter" && event.key !== "Tab") return;
@@ -606,6 +632,10 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
                 <li key={option.value}>
                   <button
                     type="button"
+                    ref={(element) => {
+                      if (element) optionRefs.current.set(option.value, element);
+                      else optionRefs.current.delete(option.value);
+                    }}
                     disabled={isLocked}
                     onClick={() => toggle(option.value)}
                     className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${

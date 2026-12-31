@@ -169,9 +169,53 @@ function CalendarDropdown({
   "aria-label": ariaLabel,
 }: CalendarDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(() =>
+    options.findIndex((option) => String(option.value) === String(value)),
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const listId = useId();
+
+  const moveActive = (direction: 1 | -1) => {
+    const enabledIndices = options.flatMap((option, index) =>
+      option.disabled ? [] : [index],
+    );
+    if (!enabledIndices.length) return;
+    const current = enabledIndices.indexOf(activeIndex);
+    const nextPosition = current < 0
+      ? direction > 0 ? 0 : enabledIndices.length - 1
+      : (current + direction + enabledIndices.length) % enabledIndices.length;
+    const nextIndex = enabledIndices[nextPosition];
+    setActiveIndex(nextIndex);
+    requestAnimationFrame(() => {
+      const option = optionRefs.current[nextIndex];
+      option?.focus();
+      option?.scrollIntoView({ block: "nearest" });
+    });
+  };
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    if (isOpen) {
+      moveActive(event.key === "ArrowDown" ? 1 : -1);
+      return;
+    }
+    const selectedIndex = options.findIndex(
+      (option) => String(option.value) === String(value) && !option.disabled,
+    );
+    const initialIndex = selectedIndex >= 0
+      ? selectedIndex
+      : options.findIndex((option) => !option.disabled);
+    setActiveIndex(initialIndex);
+    setIsOpen(true);
+    requestAnimationFrame(() => {
+      const option = optionRefs.current[initialIndex];
+      option?.focus();
+      option?.scrollIntoView({ block: "nearest" });
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -213,7 +257,13 @@ function CalendarDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
-        onClick={() => setIsOpen((v) => !v)}
+        onKeyDown={handleTriggerKeyDown}
+        onClick={() => {
+          if (!isOpen) {
+            setActiveIndex(options.findIndex((option) => String(option.value) === String(value)));
+          }
+          setIsOpen((v) => !v);
+        }}
         className="flex items-center justify-between gap-1.5 bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 rounded-lg py-1.5 px-2.5 outline-none hover:bg-slate-100 transition shadow-sm min-w-[75px] focus-visible:ring-2 focus-visible:ring-emerald-500/30"
       >
         <span className="truncate">{currentOption?.label ?? String(value)}</span>
@@ -230,15 +280,22 @@ function CalendarDropdown({
           role="listbox"
           className="absolute left-0 z-[60] mt-1 max-h-[155px] w-28 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg text-slate-700 scrollbar-thin"
         >
-          {options?.map((opt) => {
+          {options?.map((opt, index) => {
             const isActive = String(opt.value) === String(value);
             return (
               <button
+                ref={(element) => { optionRefs.current[index] = element; }}
                 key={String(opt.value)}
                 type="button"
                 role="option"
                 aria-selected={isActive}
                 disabled={opt.disabled}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    moveActive(event.key === "ArrowDown" ? 1 : -1);
+                  }
+                }}
                 data-active={isActive ? "true" : "false"}
                 onClick={() => {
                   if (onChange) {

@@ -128,7 +128,11 @@ function PopupDropdown({ value, options, onChange, placeholder, searchable = fal
     if (!filtered.length) return;
     setActiveIndex((current) => {
       const next = (current + direction + filtered.length) % filtered.length;
-      window.requestAnimationFrame(() => optionRefs.current[next]?.focus());
+      window.requestAnimationFrame(() => {
+        const option = optionRefs.current[next];
+        option?.focus();
+        option?.scrollIntoView({ block: "nearest" });
+      });
       return next;
     });
   };
