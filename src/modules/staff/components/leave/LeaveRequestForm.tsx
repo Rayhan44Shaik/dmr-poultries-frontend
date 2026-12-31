@@ -7,6 +7,7 @@ import { DatePicker } from '../../../../components/common/DatePicker';
 import type { Employee } from '../../../masters/employees/types/employee';
 import { useI18n } from '../../../../i18n';
 import { departmentLabel, leaveTypeLabel, personNameLabel } from '../../utils/leaveDisplay';
+import { uiOptionHighlightInteractionClass } from '../../../../shared/ui/uiTokens';
 
 export interface LeaveRequestInput {
   employeeId: number;
@@ -106,10 +107,10 @@ function FormDropdown({
                     setOpen(false);
                     setSearch('');
                   }}
-                  className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition ${
+                  className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg transition ${uiOptionHighlightInteractionClass} ${
                     value === o.value
                       ? 'bg-blue-50 text-blue-700 font-semibold'
-                      : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700'
+                      : 'text-slate-700'
                   }`}
                 >
                   {o.label}
@@ -353,7 +354,7 @@ function LeaveRequestForm({ employees: propEmployees, onSubmit, onCancel }: Leav
                         setEmployeeSearch(empName);
                         setIsEmployeeDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg hover:bg-blue-50 hover:text-blue-700 transition flex items-center justify-between ${
+                      className={`w-full text-left px-3 py-2 text-xs font-medium rounded-lg ${uiOptionHighlightInteractionClass} transition flex items-center justify-between ${
                         form.employeeId === empId ? 'bg-blue-50 font-bold text-blue-700' : ''
                       }`}
                     >

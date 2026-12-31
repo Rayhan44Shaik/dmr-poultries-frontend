@@ -97,6 +97,10 @@
   --color-success-900: var(--color-emerald-900);
   --color-success-950: var(--color-emerald-950);
 
+  --color-option-highlight: #A7F3D0;
+  --color-option-highlight-text: #064E3B;
+  --color-option-highlight-indicator: #059669;
+
   --color-danger-50: var(--color-rose-50);
   --color-danger-100: var(--color-rose-100);
   --color-danger-200: var(--color-rose-200);

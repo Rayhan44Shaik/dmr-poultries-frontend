@@ -38,6 +38,7 @@ import {
   X,
   Eraser,
 } from "lucide-react";
+import { uiOptionHighlightInteractionClass } from "../../shared/ui/uiTokens";
 import {
   format,
   isValid,
@@ -245,10 +246,10 @@ function CalendarDropdown({
                   }
                   setIsOpen(false);
                 }}
-                className={`block w-full text-left rounded-md px-3 py-1.5 text-xs transition ${
+                className={`block w-full text-left rounded-md px-3 py-1.5 text-xs transition ${uiOptionHighlightInteractionClass} ${
                   isActive
                     ? "bg-emerald-600 font-bold text-white"
-                    : "hover:bg-emerald-50 hover:text-emerald-700 text-slate-700"
+                    : "text-slate-700"
                 } disabled:opacity-30 disabled:cursor-not-allowed`}
               >
                 {opt.label}

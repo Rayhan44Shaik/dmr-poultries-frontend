@@ -8,6 +8,7 @@ import type { PartItem } from '../../types';
 import { maintenanceApi } from '../../services/maintenanceApi';
 // Trip-List field chrome — identical labels, inputs and dropdowns.
 import { opsFilterLabelClass, opsInputClass } from '../../../../shared/ui/operationsStyles';
+import { uiOptionHighlightStyle } from '../../../../shared/ui/uiTokens';
 import { localizeMaintenanceText } from '../../utils/maintenanceLocalization';
 import MasterDropdown from '../../../masters/components/MasterDropdown';
 import type { LatestVehicleMeter } from '../../services/maintenanceApi';
@@ -120,10 +121,13 @@ const MaintenanceForm: React.FC<MaintenanceFormProps> = ({
       padding: '8px 10px',
       borderRadius: '0.5rem',
       cursor: 'pointer',
-      backgroundColor: state.isFocused ? '#A7F3D0' : state.isSelected ? '#ecfdf5' : 'transparent',
-      color: state.isFocused ? '#064E3B' : state.isSelected ? '#047857' : '#334155',
-      ...(state.isFocused ? { boxShadow: 'inset 3px 0 0 #059669' } : {}),
-      '&:active': { backgroundColor: '#ecfdf5' },
+      ...(state.isFocused
+        ? uiOptionHighlightStyle
+        : {
+            backgroundColor: state.isSelected ? '#ecfdf5' : 'transparent',
+            color: state.isSelected ? '#047857' : '#334155',
+          }),
+      '&:active': uiOptionHighlightStyle,
     }),
     multiValue: (base: Record<string, unknown>) => ({
       ...base,

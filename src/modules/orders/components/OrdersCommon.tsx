@@ -6,7 +6,11 @@
 // table page, and summaries live in compact bars inside each workflow.
 
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { uiSearchInputWithClearClass } from "../../../shared/ui/uiTokens";
+import {
+  uiOptionHighlightClass,
+  uiOptionHighlightInteractionClass,
+  uiSearchInputWithClearClass,
+} from "../../../shared/ui/uiTokens";
 import {
   AlertTriangle,
   ArrowDown,
@@ -543,11 +547,13 @@ export function OrdersDropdown({
                 onClick={() => select(o.value)}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActiveIndex(i)}
-                className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${uiOptionHighlightInteractionClass} ${
                   i === activeIndex
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "text-slate-600"
-                } ${o.value === value ? "font-bold" : ""}`}
+                    ? uiOptionHighlightClass
+                    : o.value === value
+                      ? "bg-emerald-50 text-emerald-800 font-bold"
+                      : "text-slate-600"
+                }`}
               >
                 <span className="truncate">{o.label}</span>
                 {o.value === value && (
@@ -724,10 +730,10 @@ export function OrdersMultiSelect({
                   <button
                     type="button"
                     onClick={() => toggle(o.value)}
-                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors ${uiOptionHighlightInteractionClass} ${
                       on
                         ? "bg-emerald-50 text-emerald-800"
-                        : "text-slate-600 hover:bg-slate-50"
+                        : "text-slate-600"
                     }`}
                   >
                     <span

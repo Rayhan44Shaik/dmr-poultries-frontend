@@ -9,6 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { dropdownReopenIndex } from '../../shared/ui/dropdownReopen';
+import { uiOptionHighlightClass, uiOptionHighlightInteractionClass } from '../../shared/ui/uiTokens';
 
 export interface SearchableSelectOption {
   value: string;
@@ -234,7 +235,7 @@ const SearchableSelect = ({
                 }
                 pick('');
               }}
-              className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:shadow-[inset_3px_0_0_#059669] focus-visible:bg-[#A7F3D0] focus-visible:text-[#064E3B] focus-visible:font-semibold focus-visible:shadow-[inset_3px_0_0_#059669] transition ${
+              className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
                 (multi ? multiCount === 0 : !value) ? `${selectedTextClass} ${selectedBgClass}` : 'text-slate-600'
               }`}
             >
@@ -262,12 +263,12 @@ const SearchableSelect = ({
                     aria-selected={isSelected}
                     onClick={() => pickRow(opt.value)}
                     onMouseEnter={() => setActiveIndex(index)}
-                    className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${
+                    className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${uiOptionHighlightInteractionClass} ${
                       index === visibleActiveIndex
-                        ? 'bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]'
+                        ? uiOptionHighlightClass
                         : isSelected
                           ? `${selectedTextClass} bg-white`
-                          : 'text-slate-700 hover:bg-slate-50'
+                          : 'text-slate-700'
                     }`}
                   >
                     <span className="w-3.5 shrink-0">

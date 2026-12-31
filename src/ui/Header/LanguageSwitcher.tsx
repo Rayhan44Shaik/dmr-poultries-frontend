@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { useI18n, type Language } from "../../i18n";
+import { uiOptionHighlightInteractionClass } from "../../shared/ui/uiTokens";
 
 const LANGUAGES: { code: Language; label: string; short: string }[] = [
   { code: "en", label: "English", short: "EN" },
@@ -42,7 +43,7 @@ export default function LanguageSwitcher() {
   const shortLabel = active.code === "en" ? "EN" : "తెలుగు";
   const chevronClass = `text-slate-400 transition-transform ${open ? "rotate-180" : ""}`;
   const getLangButtonClass = (langCode: Language) =>
-    `flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[13px] font-medium transition-colors hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:shadow-[inset_3px_0_0_#059669] focus-visible:bg-[#A7F3D0] focus-visible:text-[#064E3B] focus-visible:font-semibold focus-visible:shadow-[inset_3px_0_0_#059669] ${
+    `flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${uiOptionHighlightInteractionClass} ${
       langCode === language
         ? "text-brand-700 dark:text-brand-300"
         : "text-slate-600 dark:text-slate-300"

@@ -41,7 +41,7 @@ import { KpiCardGrid, Pagination, type KpiCardItem } from "../../../../../ui";
 import AppShellModal from "../../../../../ui/AppShellModal";
 import { ViewLanguageToggle } from "../../../../../ui/ViewLanguageToggle";
 import { ScopedI18nProvider, useI18n } from "../../../../../i18n";
-import { uiActionIconMotionClass } from "../../../../../shared/ui/uiTokens";
+import { uiActionIconMotionClass, uiOptionHighlightInteractionClass } from "../../../../../shared/ui/uiTokens";
 import { localizeTripViewText } from "../../../vehicle-trips/utils/tripViewLocalization";
 import { collectionStatusKey, collectionStatusLabel } from "../../utils/collectionStatusLabel";
 import { notify as globalNotify } from "../../../../../ui/notifications/notificationStore";
@@ -606,7 +606,7 @@ function ShopCollectionDetailView({
                   {filteredRecent.map((record, index) => {
                     const active = String(record.id) === String(selectedRecord?.id);
                     return (
-                      <button key={record.id} ref={(node) => { historyCardRefs.current[index] = node; }} type="button" onClick={() => setSelectedRecordId(String(record.id))} onKeyDown={(event) => handleHistoryKeyDown(event, index)} role="option" aria-selected={active} tabIndex={active || (!selectedRecord && index === 0) ? 0 : -1} className={`w-full rounded-xl border px-3 py-2.5 text-left outline-none transition-all focus-visible:border-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-200 ${active ? "border-emerald-200 bg-white shadow-sm ring-1 ring-emerald-200" : "border-transparent hover:border-slate-200 hover:bg-white/70"}`}>
+                      <button key={record.id} ref={(node) => { historyCardRefs.current[index] = node; }} type="button" onClick={() => setSelectedRecordId(String(record.id))} onKeyDown={(event) => handleHistoryKeyDown(event, index)} role="option" aria-selected={active} tabIndex={active || (!selectedRecord && index === 0) ? 0 : -1} className={`w-full rounded-xl border px-3 py-2.5 text-left outline-none transition-all focus-visible:border-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-200 ${uiOptionHighlightInteractionClass} ${active ? "border-emerald-200 bg-white shadow-sm ring-1 ring-emerald-200" : "border-transparent hover:border-slate-200"}`}>
                         <p className="text-xs font-bold text-slate-700">{formatDate(record.collectionDate)}</p>
                         <div className="mt-1 flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500"><span className="truncate">{record.collectionNo || "—"}</span><span className="shrink-0 font-bold tabular-nums text-emerald-700">{formatCurrency(Number(record.amount) || 0)}</span></div>
                         <p className="mt-0.5 truncate text-[10px] text-slate-400">{localizeTripViewText(record.paymentMode || "Cash", language)}</p>

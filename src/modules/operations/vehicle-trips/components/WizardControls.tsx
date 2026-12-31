@@ -10,6 +10,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useI18n } from "../../../../i18n";
+import { uiOptionHighlightClass, uiOptionHighlightInteractionClass } from "../../../../shared/ui/uiTokens";
 import { parseBoxSelectionQuery } from "./boxSelectionQuery";
 
 /** How many option rows are visible before the list scrolls. */
@@ -317,7 +318,7 @@ export const SearchDropdown = React.memo(function SearchDropdown({
           <button
             type="button"
             onClick={() => pick("")}
-            className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 hover:bg-slate-50 transition ${
+            className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
               !value ? "text-emerald-500 bg-emerald-50/70" : "text-slate-600"
             }`}
           >
@@ -338,11 +339,11 @@ export const SearchDropdown = React.memo(function SearchDropdown({
                   <button
                     type="button"
                     onClick={() => pick(option.value)}
-                    className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate hover:bg-slate-50 transition ${
-                      isSelected
+                    className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${uiOptionHighlightInteractionClass} ${
+                      isActive
+                        ? uiOptionHighlightClass
+                        : isSelected
                         ? "text-emerald-500 bg-emerald-50/70"
-                        : isActive
-                          ? "text-blue-700 bg-blue-50/80"
                           : "text-slate-700"
                     }`}
                   >
@@ -561,7 +562,7 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
                   options.filter((opt) => !opt.disabled).map((opt) => opt.value)
                 )
               }
-              className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-semibold text-left border-b border-slate-100 hover:bg-slate-50 transition ${
+              className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-semibold text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
                 selectedValues.length === options.filter((opt) => !opt.disabled).length &&
                 options.filter((opt) => !opt.disabled).length > 0
                   ? "text-blue-500 bg-blue-50/70"
@@ -582,7 +583,7 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
           <button
             type="button"
             onClick={() => onChange([])}
-            className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 hover:bg-slate-50 transition ${
+            className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left border-b border-slate-100 transition ${uiOptionHighlightInteractionClass} ${
               selectedValues.length === 0 ? "text-emerald-500 bg-emerald-50/70" : "text-slate-600"
             }`}
           >
@@ -610,11 +611,13 @@ export const MultiSearchDropdown = React.memo(function MultiSearchDropdown({
                     className={`w-full flex items-center gap-2 px-3 h-9 text-xs font-medium text-left truncate transition ${
                       isLocked
                         ? "text-slate-400 bg-slate-50/80 cursor-not-allowed"
-                        : isSelected
-                          ? "text-emerald-500 bg-emerald-50/70 hover:bg-slate-50"
-                          : isActive
-                            ? "text-blue-700 bg-blue-50/80"
-                          : "text-slate-700 hover:bg-slate-50"
+                        : `${uiOptionHighlightInteractionClass} ${
+                            isActive
+                              ? uiOptionHighlightClass
+                              : isSelected
+                                ? "text-emerald-500 bg-emerald-50/70"
+                                : "text-slate-700"
+                          }`
                     }`}
                   >
                     <span className="w-3.5 shrink-0">

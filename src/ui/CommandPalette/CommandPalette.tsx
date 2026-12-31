@@ -7,6 +7,7 @@ import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { flatNavForRole, quickActionsForRole, type FlatNavEntry } from "../../routes/navigation";
 import { useAuth } from "../../providers/authContext";
 import { useI18n } from "../../i18n";
+import { uiOptionHighlightClass, uiOptionHighlightInteractionClass } from "../../shared/ui/uiTokens";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -163,14 +164,14 @@ export default function CommandPalette({ open, onOpen, onClose }: CommandPalette
                 data-index={index}
                 onClick={() => handleSelect(entry.path)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                  index === safeIndex ? "bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]" : "hover:bg-slate-50 dark:hover:bg-slate-700/40"
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${uiOptionHighlightInteractionClass} ${
+                  index === safeIndex ? uiOptionHighlightClass : "text-slate-700 dark:text-slate-200"
                 }`}
               >
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                     index === safeIndex
-                      ? "bg-[#A7F3D0] text-[#064E3B]"
+                      ? "bg-option-highlight text-option-highlight-text"
                       : "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400"
                   }`}
                 >

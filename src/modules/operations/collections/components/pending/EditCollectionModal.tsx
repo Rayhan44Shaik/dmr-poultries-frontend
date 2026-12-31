@@ -12,7 +12,7 @@ import { formatTripListDay } from "../../../vehicle-trips/utils/formatTripListDa
 import { getDeleteWindowForStatus } from "../../utils/collectionDeleteWindow";
 import { collectionStatusKey, collectionStatusLabel } from "../../utils/collectionStatusLabel";
 import { exportCollectionPdf } from "../../utils/exportCollectionPdf";
-import { uiActionIconMotionClass } from "../../../../../shared/ui/uiTokens";
+import { uiActionIconMotionClass, uiOptionHighlightInteractionClass } from "../../../../../shared/ui/uiTokens";
 import { notify as globalNotify } from "../../../../../ui/notifications/notificationStore";
 import { PendingDeleteNotification } from "../../../../../components/common/PendingDeleteNotification";
 import { useFocusTrap } from "../../../../../hooks/useFocusTrap";
@@ -695,7 +695,7 @@ export function EditCollectionModal({
                             role="option"
                             aria-selected={active}
                             tabIndex={active || (!selected && index === 0) ? 0 : -1}
-                            className={`w-full rounded-xl border px-3.5 py-2.5 text-left outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-200 ${active ? "border-emerald-200 bg-white shadow-sm ring-1 ring-emerald-200" : "border-transparent hover:border-slate-200 hover:bg-white/70"}`}
+                            className={`w-full rounded-xl border px-3.5 py-2.5 text-left outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:border-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-200 ${uiOptionHighlightInteractionClass} ${active ? "border-emerald-200 bg-white shadow-sm ring-1 ring-emerald-200" : "border-transparent hover:border-slate-200"}`}
                           >
                             <div className="flex items-center justify-between gap-3">
                               <p className="truncate text-xs font-bold leading-5 text-slate-700">{formatTripListDay(col.collectionDate, language)}</p>

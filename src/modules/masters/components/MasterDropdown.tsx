@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { useI18n } from "../../../i18n";
 import { dropdownReopenIndex } from "../../../shared/ui/dropdownReopen";
+import { uiOptionHighlightClass, uiOptionHighlightInteractionClass } from "../../../shared/ui/uiTokens";
 
 export interface MasterDropdownOption {
   value: string;
@@ -488,9 +489,9 @@ export default function MasterDropdown({
               aria-selected={kind === "select" ? isSelected : undefined}
               disabled={option.disabled}
               onClick={() => pick(option)}
-              className={`flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[#A7F3D0] hover:text-[#064E3B] hover:font-semibold hover:shadow-[inset_3px_0_0_#059669] ${
+              className={`flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${uiOptionHighlightInteractionClass} ${
                 isActive
-                  ? "bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]"
+                  ? uiOptionHighlightClass
                   : isSelected
                     ? "bg-white text-emerald-800"
                     : "text-slate-700"
@@ -515,7 +516,7 @@ export default function MasterDropdown({
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={commitCustom}
-            className="flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-semibold text-blue-600 hover:bg-blue-50"
+            className={`flex h-9 w-full shrink-0 items-center gap-2 px-3 text-left text-xs font-semibold text-blue-600 ${uiOptionHighlightInteractionClass}`}
           >
             {t("masters.ui.use_value", { value: customValue })}
           </button>

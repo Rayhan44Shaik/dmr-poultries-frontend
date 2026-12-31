@@ -220,11 +220,13 @@
   }
 
   select option:hover,
-  select option:focus {
-    background-color: #A7F3D0;
-    color: #064E3B;
-    font-weight: 600;
-    box-shadow: inset 3px 0 0 #059669;
+  select option:focus,
+  select option:checked:hover,
+  select:focus option:checked {
+    background-color: var(--color-option-highlight) !important;
+    color: var(--color-option-highlight-text) !important;
+    font-weight: 600 !important;
+    box-shadow: inset 3px 0 0 var(--color-option-highlight-indicator) !important;
   }
 
   /* Suppress the ring only on containers that merely wrap a focusable child

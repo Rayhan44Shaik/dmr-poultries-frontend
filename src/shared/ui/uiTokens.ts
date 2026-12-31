@@ -44,6 +44,17 @@ export const uiDisabled =
 /** Colour-only transition. Deliberately NOT `transition-all`. */
 export const uiTransition = "transition-colors duration-150";
 
+export const uiOptionHighlightClass =
+  "bg-option-highlight text-option-highlight-text font-semibold shadow-[inset_3px_0_0_var(--color-option-highlight-indicator)]";
+export const uiOptionHighlightInteractionClass =
+  "hover:bg-option-highlight hover:text-option-highlight-text hover:font-semibold hover:shadow-[inset_3px_0_0_var(--color-option-highlight-indicator)] focus-visible:bg-option-highlight focus-visible:text-option-highlight-text focus-visible:font-semibold focus-visible:shadow-[inset_3px_0_0_var(--color-option-highlight-indicator)]";
+export const uiOptionHighlightStyle = {
+  backgroundColor: "var(--color-option-highlight)",
+  color: "var(--color-option-highlight-text)",
+  fontWeight: 600,
+  boxShadow: "inset 3px 0 0 var(--color-option-highlight-indicator)",
+} as const;
+
 /** Prevents long labels from stretching a control or wrapping mid-word. */
 export const uiNoWrap = "whitespace-nowrap";
 
