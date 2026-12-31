@@ -493,7 +493,7 @@ export default function MasterDropdown({
                   ? "bg-[#A7F3D0] text-[#064E3B] font-semibold shadow-[inset_3px_0_0_#059669]"
                   : isSelected
                     ? "bg-white text-emerald-800"
-                    : "text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
+                    : "text-slate-700"
               }`}
             >
               {option.icon && (
