@@ -653,10 +653,10 @@ export default function EnterRateModal({
         onClose={requestClose}
         ariaLabelledBy="rate-entry-title"
         panelClassName={inline
-          ? "w-full h-[calc(100dvh-8rem)] min-h-[560px] bg-white"
+          ? "w-full min-h-[calc(100dvh-8rem)] bg-white"
           : `bg-white modal-responsive mx-auto ${isFullscreen ? "rate-entry-fullscreen" : ""}`}
       >
-        <div className={`bg-white w-full h-full flex flex-col relative overflow-hidden ${isFullscreen ? "rounded-none" : "rounded-2xl"} max-h-full mx-auto`}>
+        <div className={`bg-white w-full ${inline ? "min-h-[calc(100dvh-8rem)]" : "h-full max-h-full overflow-hidden"} flex flex-col relative ${isFullscreen ? "rounded-none" : "rounded-2xl"} mx-auto`}>
           {/* Header - logo with hen dance + search beside title + local Telugu toggle */}
           <div className={`bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between shrink-0 ${isFullscreen ? "" : "rounded-t-2xl"} gap-3`}>
             <div className="flex items-center gap-3 group flex-1 min-w-0">
@@ -719,38 +719,38 @@ export default function EnterRateModal({
               intentionally two columns wide so multi-load figures never turn
               into one cramped, unreadable sentence. */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 px-5 py-3 shrink-0 bg-slate-50/70 border-b border-slate-100">
-            <div className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/55 via-white to-emerald-50/40 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="group relative flex min-h-[120px] flex-col justify-between overflow-hidden rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/55 via-white to-emerald-50/40 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-100/35" aria-hidden="true" />
               <div className="relative flex items-center justify-between gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><PackageCheck size={21} /></span>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><PackageCheck size={18} /></span>
                 <span className="rounded-full border border-emerald-200 bg-white/80 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-emerald-700">Rate Entry</span>
               </div>
-              <div className="relative my-4 min-w-0">
+              <div className="relative my-2 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700/70">{t("ops.rate.modal.trip_number")}</p>
                 <p className="mt-1 break-words text-[17px] font-extrabold leading-tight tracking-tight text-emerald-950">{displayRateEntryName(trip.tripNo, language)}</p>
               </div>
               <div className="relative h-1 overflow-hidden rounded-full bg-emerald-50"><span className="block h-full w-full rounded-full bg-emerald-300/70" /></div>
             </div>
-            <div className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-xl border border-violet-200/65 bg-gradient-to-br from-violet-50/45 via-white to-violet-50/30 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="group relative flex min-h-[120px] flex-col justify-between overflow-hidden rounded-xl border border-violet-200/65 bg-gradient-to-br from-violet-50/45 via-white to-violet-50/30 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-violet-100/30" aria-hidden="true" />
               <div className="relative flex items-center justify-between gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-violet-200 bg-white text-violet-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><CalendarDays size={21} /></span>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-white text-violet-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><CalendarDays size={18} /></span>
                 <span className="rounded-full border border-violet-200/70 bg-violet-50/35 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-violet-600">Business Date</span>
               </div>
-              <div className="relative my-4 min-w-0">
+              <div className="relative my-2 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700/70">Day</p>
                 <p className="mt-1 text-[17px] font-extrabold leading-tight tracking-tight text-violet-950">{formatRateEntryTripDate(trip.tripDate)}</p>
                 <p className="mt-1 text-[11px] font-bold text-violet-600">{formatRateEntryWeekday(trip.tripDate, language)}</p>
               </div>
               <div className="relative h-1 overflow-hidden rounded-full bg-violet-50"><span className="block h-full w-full rounded-full bg-violet-300/65" /></div>
             </div>
-            <div className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-xl border border-sky-200/65 bg-gradient-to-br from-sky-50/45 via-white to-sky-50/30 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="group relative flex min-h-[120px] flex-col justify-between overflow-hidden rounded-xl border border-sky-200/65 bg-gradient-to-br from-sky-50/45 via-white to-sky-50/30 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <span className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-100/30" aria-hidden="true" />
               <div className="relative flex items-center justify-between gap-3">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-sky-200 bg-white text-sky-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><Truck size={21} /></span>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 bg-white text-sky-700 shadow-sm transition-transform duration-200 group-hover:scale-105"><Truck size={18} /></span>
                 <span className="rounded-full border border-sky-200/70 bg-sky-50/35 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-sky-600">Assigned</span>
               </div>
-              <div className="relative my-4 min-w-0">
+              <div className="relative my-2 min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-700/70">{t("ops.rate.modal.vehicle_no")}</p>
                 <p className={`mt-1 break-words text-[17px] font-extrabold leading-tight tracking-tight ${trip.isRentedVehicle ? "text-orange-600" : "text-sky-950"}`}>{displayRateEntryName(formatVehicleNumber(trip.vehicleNo), language)}</p>
               </div>
