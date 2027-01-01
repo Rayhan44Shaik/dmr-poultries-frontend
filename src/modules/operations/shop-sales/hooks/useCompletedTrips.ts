@@ -221,8 +221,8 @@ export default function useCompletedTrips() {
   }, [sortBy, sortDir]);
 
   // Fetch the full Rate Entry detail (shop-wise deliveries + market
-  // reference) from GET /operations/rate-entry/:tripId before opening the
-  // modal — the backend is the authority for delivery rows.
+  // reference) from GET /operations/rate-entry/:tripId before showing the
+  // Rate Entry view — the backend is the authority for delivery rows.
   const openRateEntry = useCallback(async (trip: Trip) => {
     const requestSeq = modalLoadSeqRef.current + 1;
     modalLoadSeqRef.current = requestSeq;

@@ -21,6 +21,7 @@ type Props = {
   panelClassName?: string;
   closeOnOverlay?: boolean;
   zIndex?: number;
+  inline?: boolean;
   /** Id of the heading inside the panel, so it names the dialog. */
   ariaLabelledBy?: string;
   /**
@@ -45,6 +46,7 @@ export default function AppShellModal({
   panelClassName = "",
   closeOnOverlay = true,
   zIndex = 50,
+  inline = false,
   ariaLabelledBy,
   size = "view",
 }: Props) {
@@ -60,11 +62,19 @@ export default function AppShellModal({
   // Tell the shell a view is open: the header stays usable above it and the
   // toasts step aside (see shared/ui/viewLayer).
   useEffect(() => {
-    if (!open) return;
+    if (!open || inline) return;
     return enterViewLayer();
-  }, [open]);
+  }, [open, inline]);
 
   if (!open) return null;
+
+  if (inline) {
+    return (
+      <div className={panelClassName} role="region" aria-labelledby={ariaLabelledBy}>
+        {children}
+      </div>
+    );
+  }
 
   const content = (
     <>

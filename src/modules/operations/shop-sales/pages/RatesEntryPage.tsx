@@ -44,6 +44,8 @@ export default function RatesEntryPage({ embedded = false }: Props) {
   const { showNotification } = useSafeNotification();
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
+  const listScrollTopRef = useRef(0);
+  const returnedFromEntryRef = useRef(false);
 
   const {
     filteredTrips,
@@ -64,7 +66,6 @@ export default function RatesEntryPage({ embedded = false }: Props) {
     modalOpen,
     selectedTrip,
     openRateEntry,
-    openModifyRate,
     closeRateEntry,
     saveTrip,
     saveAndLockTrip,
@@ -76,6 +77,25 @@ export default function RatesEntryPage({ embedded = false }: Props) {
 
   const [draftFilter, setDraftFilter] = useState<RateEntryFilterState>(EMPTY_RATE_FILTER);
 
+  const handleOpenRateEntry = (trip: Parameters<typeof openRateEntry>[0]) => {
+    listScrollTopRef.current = document.getElementById("app-scroll")?.scrollTop ?? 0;
+    void openRateEntry(trip);
+  };
+
+  useEffect(() => {
+    if (modalOpen) {
+      returnedFromEntryRef.current = true;
+      return;
+    }
+    if (!returnedFromEntryRef.current) return;
+    returnedFromEntryRef.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      const main = document.getElementById("app-scroll");
+      if (main) main.scrollTop = listScrollTopRef.current;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [modalOpen]);
+
   useEffect(() => {
     const clearOutside = (event: PointerEvent) => {
       const target = event.target;
@@ -83,7 +103,7 @@ export default function RatesEntryPage({ embedded = false }: Props) {
 
       // The Rate Entry action lives in the filter card, outside the table
       // container. Keep the row selected through pointerdown so its click can
-      // open the modal instead of being disabled before the click fires.
+      // open the Rate Entry view instead of being disabled before the click fires.
       if (target.closest("[data-rate-entry-action]")) return;
 
       if (!tableContainerRef.current?.contains(target)) setSelectedRowId(null);
@@ -131,7 +151,7 @@ export default function RatesEntryPage({ embedded = false }: Props) {
   return (
     <div className={`w-full space-y-5 ${embedded ? "" : "px-3 md:px-6 py-4 bg-slate-50/50 min-h-screen text-slate-800"}`}>
       {/* Filter — separate card like trip list */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+      <div hidden={modalOpen} className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
         <CompletedTripsFilters
           fromDate={draftFilter.fromDate}
           toDate={draftFilter.toDate}
@@ -154,11 +174,11 @@ export default function RatesEntryPage({ embedded = false }: Props) {
       </div>
 
       {loadError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{loadError}</div>
+        <div hidden={modalOpen} className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{loadError}</div>
       )}
 
       {/* Table — separate card like trip list, Rate Entry on top of table */}
-      <div ref={tableContainerRef} className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div hidden={modalOpen} ref={tableContainerRef} className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         {/* Rate Entry table title: intentionally static; other page animations are unchanged. */}
         <div className="flex items-center px-6 py-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 via-white to-emerald-50/40">
           <div className="flex items-center gap-3">
@@ -184,9 +204,9 @@ export default function RatesEntryPage({ embedded = false }: Props) {
           <>
             <CompletedTripsTable
               trips={paginatedTrips}
-              onEnterRate={openRateEntry}
-              onModifyRate={openModifyRate}
-              onOpen={openRateEntry}
+              onEnterRate={handleOpenRateEntry}
+              onModifyRate={handleOpenRateEntry}
+              onOpen={handleOpenRateEntry}
               startIndex={startIndex}
               selectedRowId={selectedRowId}
               onRowClick={(trip) => setSelectedRowId((current) => (current === trip.id ? null : trip.id))}
@@ -214,6 +234,7 @@ export default function RatesEntryPage({ embedded = false }: Props) {
       {modalOpen && (
         <EnterRateModalWithShopMaster
           open={modalOpen}
+          inline
           trip={selectedTrip}
           onClose={closeRateEntry}
           onSave={async (deliveries) => {

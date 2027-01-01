@@ -106,6 +106,7 @@ type ShopSortKey = "shopName" | "paperRate" | "time" | "birds" | "weight" | "rat
 interface Props {
   open: boolean;
   trip: Trip | null;
+  inline?: boolean;
   onClose: () => void;
   onSave: (deliveries: Trip["deliveries"]) => Promise<boolean> | boolean | void;
   onSaveAndLock: (deliveries: Trip["deliveries"]) => Promise<boolean> | boolean | void;
@@ -118,6 +119,7 @@ interface Props {
 export default function EnterRateModal({
   open,
   trip,
+  inline = false,
   onClose,
   onSave,
   onSaveAndLock,
@@ -205,6 +207,11 @@ export default function EnterRateModal({
     if (!trip) return false;
     return deliveries.some((row, i) => normalizeRate(row.rate) !== normalizeRate(trip.deliveries[i]?.rate));
   }, [deliveries, trip]);
+
+  const requestClose = () => {
+    if (inline && isDirty && !window.confirm(t("notification.unsaved_changes"))) return;
+    onClose();
+  };
 
   const marketLabels = useMemo(() => {
     if (localLanguage === "te") {
@@ -642,15 +649,19 @@ export default function EnterRateModal({
 
       <AppShellModal
         open={open}
-        onClose={onClose}
-        panelClassName={`bg-white modal-responsive mx-auto ${isFullscreen ? "rate-entry-fullscreen" : ""}`}
+        inline={inline}
+        onClose={requestClose}
+        ariaLabelledBy="rate-entry-title"
+        panelClassName={inline
+          ? "w-full h-[calc(100dvh-8rem)] min-h-[560px] bg-white"
+          : `bg-white modal-responsive mx-auto ${isFullscreen ? "rate-entry-fullscreen" : ""}`}
       >
         <div className={`bg-white w-full h-full flex flex-col relative overflow-hidden ${isFullscreen ? "rounded-none" : "rounded-2xl"} max-h-full mx-auto`}>
           {/* Header - logo with hen dance + search beside title + local Telugu toggle */}
           <div className={`bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between shrink-0 ${isFullscreen ? "" : "rounded-t-2xl"} gap-3`}>
             <div className="flex items-center gap-3 group flex-1 min-w-0">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm group-hover:animate-[var(--animate-brand-dance)] motion-safe:group-hover:animate-[var(--animate-brand-dance)] shrink-0"><Store size={17} className="group-hover:animate-[var(--animate-action-search)]" /></span>
-              <h2 className="text-[15px] font-bold tracking-tight text-slate-900 shrink-0">{rateLocked ? t("ops.rate.modal.title_readonly") : t("ops.rate.modal.title_enter")}</h2>
+              <h2 id="rate-entry-title" className="text-[15px] font-bold tracking-tight text-slate-900 shrink-0">{rateLocked ? t("ops.rate.modal.title_readonly") : t("ops.rate.modal.title_enter")}</h2>
               <div className="relative flex-1 max-w-[320px] ml-2 group/search">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-hover/search:animate-[var(--animate-action-search)] motion-safe:group-hover/search:animate-[var(--animate-action-search)]"><Store size={14} /></span>
                 <input
@@ -680,21 +691,27 @@ export default function EnterRateModal({
                 ariaLabel={t("ops.rate.modal.popup_language_toggle")}
                 tooltip={<ActionTooltip label={t("ops.rate.modal.popup_language_tooltip")} side="bottom" />}
               />
-              <button
-                type="button"
-                onClick={() => setIsFullscreen((current) => !current)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-700"
-                aria-label={fullscreenToggleLabel}
-                aria-pressed={isFullscreen}
-                title={fullscreenToggleLabel}
-              >
-                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-              </button>
+              {!inline && (
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen((current) => !current)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-700"
+                  aria-label={fullscreenToggleLabel}
+                  aria-pressed={isFullscreen}
+                  title={fullscreenToggleLabel}
+                >
+                  {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                </button>
+              )}
               <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-[11px] font-bold text-emerald-800 tabular-nums">{totals.ratedCount}/{deliveries.length} • {totals.progressPct}%</span>
               </div>
-              <button onClick={onClose} className="group relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:-translate-y-0.5 hover:border-red-100 hover:bg-red-50 hover:text-red-500 active:scale-95 x-anim"><span className="inline-flex motion-safe:group-hover:animate-[var(--animate-action-close)]"><X size={16} /></span></button>
+              <button type="button" onClick={requestClose} className={inline
+                ? "group relative inline-flex h-9 items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-500 shadow-sm transition-all hover:border-red-100 hover:bg-red-50 hover:text-red-500 active:scale-95 x-anim"
+                : "group relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:-translate-y-0.5 hover:border-red-100 hover:bg-red-50 hover:text-red-500 active:scale-95 x-anim"} aria-label={inline ? t("common.back") : t("common.close")}>
+                {inline ? <><ChevronLeft size={16} />{t("common.back")}</> : <span className="inline-flex motion-safe:group-hover:animate-[var(--animate-action-close)]"><X size={16} /></span>}
+              </button>
             </div>
           </div>
 
@@ -1105,7 +1122,7 @@ export default function EnterRateModal({
 
           <div className={`bg-white border-t border-slate-200 px-5 py-3 shrink-0 ${isFullscreen ? "" : "rounded-b-2xl"}`}>
             {rateLocked ? (
-              <div className="flex justify-end"><button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 btn-anim">{t("common.close")}</button></div>
+              <div className="flex justify-end"><button type="button" onClick={requestClose} className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 btn-anim">{t("common.close")}</button></div>
             ) : (
               <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-2">
@@ -1114,7 +1131,7 @@ export default function EnterRateModal({
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={onClose} className="group relative inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white text-[14px] font-semibold text-slate-600 hover:bg-slate-50 cancel-anim min-w-[110px]"><span className="inline-flex motion-safe:group-hover:animate-[var(--animate-action-close)]"><X size={14} /></span>{t("common.cancel")}</button>
+                  <button type="button" onClick={requestClose} className="group relative inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white text-[14px] font-semibold text-slate-600 hover:bg-slate-50 cancel-anim min-w-[110px]"><span className="inline-flex motion-safe:group-hover:animate-[var(--animate-action-close)]"><X size={14} /></span>{t("common.cancel")}</button>
                   <button type="button" onClick={() => confirmSave("save")} disabled={saving || !isDirty || hasInvalidEnteredRate} className={`group relative inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border text-[14px] font-bold disabled:opacity-50 save-anim min-w-[130px] ${isDirty ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
                     <span className="inline-flex motion-safe:group-hover:animate-[var(--animate-action-edit)]"><Save size={16} /></span>{t("ops.rate.modal.save_progress")}
                   </button>
